@@ -148,7 +148,7 @@ if (fs.existsSync(plan)) {
 
 // --- αρχεία PWA ---
 const sw = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
-ok(sw.includes("const CACHE = 'hagia-sophia-story-v1'"), 'CACHE');
+ok(sw.includes("const CACHE = 'hagia-sophia-story-v2'"), 'CACHE');
 for (const f of audioFiles) ok(sw.includes('./audio/' + f + '.mp3'), 'sw audio ' + f);
 for (const f of imgFiles) ok(sw.includes('./img/' + f + '.jpg'), 'sw img ' + f);
 for (const f of ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png']) ok(sw.includes("'" + f + "'"), 'sw ' + f);
