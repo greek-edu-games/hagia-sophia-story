@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Οι Ψηφίδες του Λέοντα</title>
+<meta name="theme-color" content="#4a1f6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ψηφίδες">
+<style>
+  :root{
+    --pur0:#241038; --pur1:#3a1a56; --pur2:#4a1f6e; --pur3:#6b2d91; --gold:#d4a72c; --gold2:#f0d77a; --terra:#b5523b;
+    --parch:#f5ead2; --parch2:#eadcb8; --ink:#2b1d3a; --dim:#6a5a74; --good:#2f8f4e; --bad:#9a8fa3;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  html,body{height:100%}
+  body{font-family:Comfortaa,"Noto Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--pur0) repeating-conic-gradient(rgba(255,255,255,.045) 0 25%,transparent 0 50%) 0 0/28px 28px;
+    color:var(--ink);overflow:hidden;overscroll-behavior:none;-webkit-touch-callout:none}
+  button{touch-action:manipulation;font:inherit;cursor:pointer;color:inherit;border:none;background:none}
+  #app{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:560px;transform:translateX(-50%);background:linear-gradient(180deg,var(--pur1),var(--pur0));box-shadow:0 0 40px rgba(0,0,0,.5)}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;min-height:0}
+  .screen.on{display:flex}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+  .hdr{flex:none;display:flex;align-items:center;gap:6px;color:#fff;
+    padding:calc(6px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) 6px calc(8px + env(safe-area-inset-left,0px))}
+  .ib{flex:none;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.12);font-size:22px;display:grid;place-items:center;color:#fff}
+  .ib:active{transform:scale(.94)}
+  .hdr .ttl{flex:1;text-align:center;font-weight:800;font-size:15px;line-height:1.2;min-width:0}
+  .bar{display:flex;gap:3px;flex:1;justify-content:center}
+  .bar i{display:block;width:calc((100% - 27px)/10);max-width:26px;aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)}
+  .bar i.s1{background:linear-gradient(135deg,#f4f4f8,#a9a9bd);border-color:#fff}
+  .bar i.s2{background:linear-gradient(135deg,#fff3b0,var(--gold));border-color:#fff3b0;box-shadow:0 0 6px rgba(240,215,122,.8)}
+  .bar i.pop{animation:pop .5s}
+  @keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+
+  .stage{flex:none;position:relative;width:100%;height:min(56.25vw,36vh);max-height:315px;background:linear-gradient(135deg,#6b2d91,#d4a72c);overflow:hidden;
+    border-bottom:4px solid var(--gold)}
+  .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 16s ease-in-out infinite alternate,fadein .7s}
+  .stage img.out{animation:fadeout .7s forwards}
+  @keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.09) translate(-1.5%,-1%)}}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  @keyframes fadeout{to{opacity:0}}
+  .tag{position:absolute;left:8px;bottom:8px;background:rgba(36,16,56,.78);color:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;max-width:80%}
+
+  .scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 14px calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+  .panel{background:linear-gradient(var(--parch),var(--parch)) padding-box,repeating-linear-gradient(90deg,#c9992b 0 8px,#4a1f6e 8px 16px,#b5523b 16px 24px,#e8c963 24px 32px) border-box;border:5px solid transparent;border-radius:14px;padding:12px 14px}
+  .spk{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--pur2);font-size:14px;margin-bottom:6px}
+  .spk svg{width:36px;height:36px;flex:none;border-radius:50%;background:var(--parch2);border:2px solid var(--gold)}
+  .spk small{font-weight:600;color:var(--dim);font-size:11.5px;display:block}
+  .sub{font-size:18px;line-height:1.55;min-height:3.2em}
+  .sub .w{opacity:0;transition:opacity .25s}
+  .sub .w.on{opacity:1}
+  .sub.full .w{opacity:1}
+  mark.hl{background:#ffe08a;border-radius:4px;padding:0 2px;color:var(--ink)}
+  .q{font-size:17px;font-weight:800;color:var(--pur2);margin-bottom:10px;line-height:1.35}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{min-height:52px;text-align:left;font-weight:700;font-size:16px;line-height:1.3;padding:10px 14px;border-radius:12px;background:#fff;border:2.5px solid var(--parch2);box-shadow:0 3px 0 var(--parch2)}
+  .opt:active{transform:translateY(2px);box-shadow:none}
+  .opt.sel{border-color:var(--pur3);background:#efe3fa}
+  .opt.ok{border-color:var(--good);background:#e3f6e8}
+  .opt.bad{opacity:.45;text-decoration:line-through;border-style:dashed;background:#eee}
+  .opt:disabled{cursor:default}
+  .opts.num{flex-direction:row}.opts.num .opt{flex:1;text-align:center;font-size:20px;font-family:inherit}
+  .btn{min-height:52px;border-radius:14px;font-weight:800;font-size:17px;padding:10px 20px;color:#2a1040;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 4px 0 #8d6b1f,0 6px 14px rgba(0,0,0,.3);width:100%}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8d6b1f}
+  .btn.pur{background:linear-gradient(180deg,#9a5fc4,var(--pur3));color:#fff;box-shadow:0 4px 0 #2e1048,0 6px 14px rgba(0,0,0,.3)}
+  .btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:none;border:1.5px solid rgba(255,255,255,.35)}
+  .btn[disabled]{opacity:.5}
+  .btn.small{width:auto;min-height:48px;padding:8px 14px;font-size:15px}
+  .dock{flex:none;display:flex;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(36,16,56,.85);border-top:2px solid var(--gold)}
+  .dock:not(:has(button:not([hidden]))){display:none}
+  .scroll>*{flex:none}
+  .dock .btn{flex:1}
+  .dock .btn.small{flex:none}
+  .fb{display:flex;flex-direction:column;gap:8px}
+  .bubble{display:flex;gap:8px;align-items:flex-start;background:#fff;border:2px solid var(--parch2);border-radius:14px;padding:8px 10px;font-weight:700;font-size:15.5px;line-height:1.4;animation:fadein .4s}
+  .bubble svg{width:34px;height:34px;flex:none;border-radius:50%;background:var(--parch2);border:2px solid var(--gold)}
+  .recall{background:#fff8dc;border:2px dashed var(--gold);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.5;animation:fadein .4s}
+  .recall .btn{margin-top:8px;min-height:48px;font-size:15px}
+  .keep{background:#fff;border:3px solid var(--gold);border-radius:14px;padding:10px 12px;animation:fadein .5s;font-size:15.5px;line-height:1.45}
+  .keep b{color:var(--pur2);display:block;margin-bottom:4px}
+  .award{color:#fff;display:flex;align-items:center;gap:12px;animation:fadein .4s}
+  .bigtile{flex:none;width:56px;height:56px;border-radius:8px;background:linear-gradient(135deg,#f4f4f8,#a9a9bd);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .bigtile.g{background:linear-gradient(135deg,#fff3b0,var(--gold));box-shadow:0 0 14px rgba(240,215,122,.9)}
+  .flytile{position:fixed;z-index:50;width:56px;height:56px;border-radius:8px;pointer-events:none}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{min-height:44px;padding:6px 14px;border-radius:999px;background:#efe3fa;border:2px solid var(--pur3);font-weight:800;font-size:14.5px;color:var(--pur2)}
+  .gdef{background:#efe3fa;border-radius:10px;padding:8px 12px;font-size:14.5px;line-height:1.45;margin-top:6px}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+  /* order / match / build / flip */
+  .slots{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .slot{min-height:48px;border:2px dashed var(--gold);border-radius:10px;display:flex;align-items:center;gap:8px;padding:4px 10px;font-weight:700;font-size:15px;color:var(--dim)}
+  .slot.fill{border-style:solid;border-color:var(--good);background:#e3f6e8;color:var(--ink)}
+  .slot .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pur2);color:#fff;display:grid;place-items:center;font-size:14px}
+  .tray{display:flex;flex-direction:column;gap:8px}
+  .tray .opt.used{display:none}
+  .boxes{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .box{flex:1 1 130px;min-height:96px;border:2.5px dashed var(--gold);border-radius:12px;padding:8px;background:rgba(255,255,255,.6);text-align:left;display:flex;flex-direction:column;gap:5px}
+  .box b{font-size:13.5px;color:var(--pur2)}
+  .box .got{background:#e3f6e8;border:2px solid var(--good);border-radius:8px;padding:4px 8px;font-weight:800;font-size:14.5px}
+  .chipset{display:flex;flex-wrap:wrap;gap:8px}
+  .chipset .opt{flex:1 1 120px;text-align:center;min-height:48px}
+  .chipset .opt.used{display:none}
+  .plan{border:2.5px dashed var(--gold);border-radius:12px;min-height:110px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.6);padding:6px;font-weight:700;font-size:13px;color:var(--dim);text-align:center}
+  .plan svg{height:90px;width:auto;flex:1;max-width:46%}
+  .plan.merged svg{max-width:100%;animation:pop .6s}
+  .part{display:flex;gap:10px;align-items:center;min-height:76px;text-align:left}
+  .part svg{width:96px;height:68px;flex:none;background:var(--parch);border-radius:8px}
+  .part span{font-size:14px;line-height:1.3}.part b{display:block;font-size:15px}
+  .cards{display:flex;flex-direction:column;gap:8px}
+  .card{min-height:64px;border-radius:12px;background:linear-gradient(135deg,var(--pur2),var(--pur3));color:#fff;font-weight:800;font-size:15.5px;padding:10px 14px;text-align:left;line-height:1.35;border:2px solid var(--gold)}
+  .card.open{background:#fff;color:var(--ink);border-color:var(--parch2);font-weight:700}
+  .tl{width:100%;height:auto;margin-top:10px}
+
+  /* home */
+  .center{align-items:center;text-align:center}
+  h1{font-size:clamp(28px,8.5vw,40px);line-height:1.1;color:var(--gold2);text-shadow:0 3px 12px rgba(0,0,0,.5);margin-top:4px}
+  .lead{color:#e6d8f3;font-size:15px;line-height:1.45;max-width:380px}
+  .hero{width:100%;max-width:440px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:4px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.45);background:linear-gradient(135deg,#6b2d91,#d4a72c);position:relative;flex:none}
+  .hero img{width:100%;height:100%;object-fit:cover;animation:kb 18s ease-in-out infinite alternate}
+  .menu{display:flex;flex-direction:column;gap:10px;width:100%;max-width:400px}
+  .row{display:flex;gap:10px}.row .btn{flex:1}
+  .prog{color:#fff;font-weight:700;font-size:14px;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .mini{width:100%;max-width:230px;min-height:48px;border-radius:12px}
+  .note{color:#cdb9e0;font-size:13px;line-height:1.4}
+  .light{color:#fff}
+  svg.mos{width:100%;height:auto;display:block}
+  svg.mos .r{stroke:#8a7a55;stroke-width:1;stroke-dasharray:3 2;fill:#d9ccb0;opacity:.8}
+  svg.mos .r.e{stroke:#fff;stroke-dasharray:none;opacity:1;animation:fadein .8s both}
+  svg.mos .r.e.s1{filter:saturate(.7) brightness(1.05)}
+  svg.mos .r.e.s2{stroke:#fff3b0;stroke-width:1.6;animation:fadein .8s both,shine 2.6s ease-in-out infinite alternate}
+  @keyframes shine{from{filter:brightness(1)}to{filter:brightness(1.25) drop-shadow(0 0 3px #fff3b0)}}
+  .mosbox{background:var(--pur0);border:4px solid var(--gold);border-radius:14px;padding:6px}
+  .quote{font-size:15px;line-height:1.5}
+  .quote small{display:block;color:var(--dim);margin-top:4px}
+  h2{font-size:18px;color:var(--gold2);margin:6px 0 2px}
+  .jl{display:flex;flex-direction:column;gap:8px}
+  .jk{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.45}
+  .jk .n{flex:none;width:30px;height:30px;border-radius:6px;display:grid;place-items:center;font-weight:800;color:#2a1040;background:linear-gradient(135deg,#f4f4f8,#a9a9bd)}
+  .jk .n.g{background:linear-gradient(135deg,#fff3b0,var(--gold))}
+  .jk.lock{color:var(--dim);font-style:italic}.jk.lock .n{background:#ddd;color:#888}
+  .dots{display:flex;gap:6px;justify-content:center}
+  .dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.25)}
+  .dots i.c{background:var(--gold)}.dots i.m{background:#a9a9bd}.dots i.on{outline:2px solid #fff}
+  .stars{font-size:38px;letter-spacing:4px;text-align:center}
+  .result li{list-style:none;font-size:14.5px;line-height:1.4;margin-bottom:8px}
+  .abt p{font-size:15px;line-height:1.5;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ΑΡΧΙΚΗ -->
+  <section id="s-home" class="screen on">
+    <div class="scroll center" style="padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))">
+      <h1>Οι Ψηφίδες του Λέοντα</h1>
+      <p class="lead">Ο μαρμαράς Λέων σού διηγείται τη «στάση του νίκα» και το χτίσιμο της Αγίας Σοφίας. Μάζεψε τις δέκα ψηφίδες της ιστορίας!</p>
+      <div class="hero"><img src="img/scene-intro.jpg" alt="Ο Λέων και η Ειρήνη" onerror="this.style.display='none'"></div>
+      <div class="menu">
+        <button class="btn" id="hStart">▶ Ξεκίνα την ιστορία</button>
+        <button class="btn ghost" id="hRestart" hidden>↺ Από την αρχή</button>
+        <button class="btn pur" id="hQuiz">🧠 Τι θυμάσαι;</button>
+        <button class="btn pur" id="hJournal">📒 Τετράδιο</button>
+      </div>
+      <button class="mini" id="hMos" aria-label="Το ψηφιδωτό μου"><div class="mosbox" id="hMosBox"></div></button>
+      <div class="prog"><span id="hTiles">Ψηφίδες 0/10</span><span id="hStars">☆☆☆</span></div>
+      <div class="row menu" style="flex-direction:row">
+        <button class="btn ghost small" id="hMute" style="flex:1">🔊 Ήχος</button>
+        <button class="btn ghost small" id="hAbout" style="flex:1">ℹ️ Σχετικά</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ΙΣΤΟΡΙΑ -->
+  <section id="s-story" class="screen">
+    <div class="hdr">
+      <button class="ib" id="sHome" aria-label="Αρχική">🏠</button>
+      <div class="bar" id="sBar"></div>
+      <button class="ib" id="sMute" aria-label="Ήχος">🔊</button>
+    </div>
+    <div class="stage" id="stage"><div class="tag" id="sTag"></div></div>
+    <div class="scroll" id="sScroll">
+      <div class="panel" id="narr">
+        <div class="spk" id="spk"></div>
+        <div class="sub" id="sub"></div>
+      </div>
+      <div id="gl"></div>
+      <div class="fb" id="fb"></div>
+      <div class="panel" id="inter" hidden></div>
+      <div id="awardBox"></div>
+    </div>
+    <div class="dock">
+      <button class="btn pur small" id="bReplay" hidden>🔊 Ξανά</button>
+      <button class="btn ghost small" id="bSkip" hidden aria-label="Παράλειψη αφήγησης">⏭</button>
+      <button class="btn" id="bMain" hidden></button>
+    </div>
+  </section>
+
+  <!-- ΨΗΦΙΔΩΤΟ -->
+  <section id="s-mosaic" class="screen">
+    <div class="hdr"><button class="ib" id="mHome" aria-label="Αρχική">🏠</button><div class="ttl">Το ψηφιδωτό της Αγίας Σοφίας</div><button class="ib" id="mMute">🔊</button></div>
+    <div class="scroll">
+      <div class="mosbox" id="mosBig"></div>
+      <div class="bubble" id="mBub" hidden></div>
+      <div class="panel quote" id="mClosing" hidden></div>
+    </div>
+    <div class="dock"><button class="btn pur" id="mQuiz">🧠 Τι θυμάσαι;</button><button class="btn" id="mJournal">📒 Τετράδιο</button></div>
+  </section>
+
+  <!-- ΚΟΥΙΖ -->
+  <section id="s-quiz" class="screen">
+    <div class="hdr"><button class="ib" id="qHome" aria-label="Αρχική">🏠</button><div class="ttl" id="qTtl">Τι θυμάσαι;</div><button class="ib" id="qMute">🔊</button></div>
+    <div class="scroll" id="qScroll">
+      <div class="dots" id="qDots"></div>
+      <div class="bubble" id="qBub" hidden></div>
+      <div class="panel" id="qBox"></div>
+      <div class="fb" id="qFb"></div>
+    </div>
+    <div class="dock"><button class="btn" id="qNext" hidden>Επόμενη ▶</button></div>
+  </section>
+
+  <!-- ΤΕΤΡΑΔΙΟ -->
+  <section id="s-journal" class="screen">
+    <div class="hdr"><button class="ib" id="jHome" aria-label="Αρχική">🏠</button><div class="ttl">Το Τετράδιο της Ειρήνης</div><button class="ib" id="jMute">🔊</button></div>
+    <div class="scroll" id="jBody"></div>
+  </section>
+
+  <!-- ΣΧΕΤΙΚΑ -->
+  <section id="s-about" class="screen">
+    <div class="hdr"><button class="ib" id="aHome" aria-label="Πίσω">←</button><div class="ttl">Σχετικά</div><span style="width:48px"></span></div>
+    <div class="scroll"><div class="panel abt" id="aBody"></div></div>
+  </section>
+</div>
+
+<script id="logic">
+'use strict';
+/* ====== ΛΟΓΙΚΗ (χωρίς DOM) — Ιστορία Ε΄, κεφ. 14–15 ====== */
+const IMAGES = ['scene-intro', 'scene-hippodrome', 'scene-fire', 'scene-palace', 'scene-aftermath', 'scene-architects', 'scene-building', 'scene-dome'];
+const SFX = ['sfx-crowd', 'sfx-fire', 'sfx-build', 'sfx-choir', 'sfx-tile'];
+
+const SPEAKERS = { leon: 'Λέων', irene: 'Ειρήνη', theodora: 'Θεοδώρα', justinian: 'Ιουστινιανός' };
+
+/* όλες οι φωνές: το κείμενο είναι ακριβώς αυτό που λέγεται */
+const VOICES = {
+  'leon-00-intro': { who: 'leon', text: 'Καλώς όρισες! Εγώ είμαι ο Λέων, μαρμαράς της Πόλης. Με αυτά τα χέρια δούλεψα πέντε χρόνια στη Μεγάλη Εκκλησία. Κάθισε να σου πω πώς ξεκίνησαν όλα… με μια φωτιά.' },
+  'irene-intro': { who: 'irene', text: "Κι εγώ είμαι η Ειρήνη, η εγγονή του! Τις ιστορίες του παππού τις ξέρω απ' έξω. Θα σε βοηθάω εγώ!" },
+  'leon-01-demes': { who: 'leon', text: 'Ο αυτοκράτορας Ιουστινιανός έβαλε τάξη στο κράτος και έλεγχο στα έσοδα των Δήμων. Οι αρχηγοί τους του είπαν τα παράπονά τους. Εκείνος τους άκουσε με προσοχή, μα δεν άλλαξε τις αποφάσεις του.' },
+  'leon-02-hippodrome': { who: 'leon', text: 'Γενάρης του 532. Στον ιππόδρομο, Πράσινοι και Βένετοι πιάστηκαν στα χέρια. Η φρουρά πήγε να τους χωρίσει. Και τότε, οι δυο αντίπαλοι ενώθηκαν! Στράφηκαν κατά της φρουράς, του Ιωάννη Καππαδόκη, του Τριβωνιανού, ακόμη και του ίδιου του αυτοκράτορα.' },
+  'leon-03-fire': { who: 'leon', text: 'Έσπασαν τις πύλες και ξεχύθηκαν στην Πόλη φωνάζοντας: νίκα, νίκα! Λεηλάτησαν την αγορά, έκαψαν δημόσια κτίρια, τα προπύλαια του Παλατιού… και την Αγία Σοφία. Την είδα να καίγεται, παιδί μου.' },
+  'leon-04-hypatius': { who: 'leon', text: 'Μάταια προσπάθησαν να ηρεμήσουν το πλήθος. Οι στασιαστές πήραν έναν αξιωματούχο του παλατιού, τον Υπάτιο, τον πήγαν στον ιππόδρομο και τον ανακήρυξαν αυτοκράτορα!' },
+  'leon-05-palace': { who: 'leon', text: 'Στο Παλάτι, ο Ιουστινιανός βρέθηκε σε πολύ δύσκολη θέση. Για μια στιγμή σκέφτηκε να αφήσει τον θρόνο και να φύγει από την Πόλη. Τότε μίλησε η αυτοκράτειρα Θεοδώρα.' },
+  'theodora': { who: 'theodora', label: 'Θεοδώρα — διασκευή από τον Προκόπιο, Υπέρ των πολέμων', text: 'Στον βασιλιά είναι αδικαιολόγητη η φυγή. Αν θέλεις να σωθείς, μπορείς: και χρήματα έχουμε, και θάλασσα, και πλοία. Σκέψου όμως μήπως μετανιώσεις που σώθηκες φεύγοντας. Καλόν εντάφιον η βασιλεία!' },
+  'leon-06-aftermath': { who: 'leon', text: 'Ο Ιουστινιανός έμεινε. Διέταξε τους στρατηγούς Βελισάριο και Ναρσή να καταπνίξουν τη στάση. Η φρουρά περικύκλωσε τον ιππόδρομο. Τριάντα χιλιάδες άνθρωποι έχασαν τη ζωή τους. Οι αγώνες σταμάτησαν για χρόνια, και μεγάλο μέρος της Πόλης καταστράφηκε. Τελικά, κανείς δε νίκησε στη στάση του νίκα.' },
+  'leon-07-architects': { who: 'leon', text: 'Πρώτη φροντίδα του αυτοκράτορα ήταν να ξαναχτίσει ό,τι καταστράφηκε. Φώναξε δύο ονομαστούς Έλληνες αρχιτέκτονες, τον Ανθέμιο και τον Ισίδωρο. Ήθελε έναν ναό που να ζήσει αιώνες, και όμοιός του να μην υπάρχει πουθενά.' },
+  'leon-08-style': { who: 'leon', text: 'Πήραν την ορθογώνια βασιλική και τον περίκεντρο ναό με τον τρούλο, και τα ένωσαν. Έτσι γεννήθηκε ένας νέος ρυθμός: η βασιλική με τρούλο!' },
+  'leon-09-building': { who: 'leon', text: 'Ο Ιουστινιανός ήθελε να νιώθει τον ναό δικό της όλη η αυτοκρατορία. Πολύτιμα μάρμαρα και δυσεύρετα υλικά ήρθαν από κάθε γωνιά του κράτους. Δέκα χιλιάδες εργάτες και τεχνίτες δουλέψαμε πέντε χρόνια, χωρίς διακοπή.' },
+  'leon-10-inauguration': { who: 'leon', text: 'Το 537 έγιναν τα εγκαίνια. Ο τρούλος… λες και κρέμεται από τον ουρανό με χρυσή αλυσίδα! Ο αυτοκράτορας σήκωσε τα μάτια ψηλά και ψιθύρισε:' },
+  'justinian': { who: 'justinian', text: 'Νενίκηκά σε, Σολομώντα!' },
+  'leon-11-epilogue': { who: 'leon', text: 'Από τότε, εδώ στέφονται οι αυτοκράτορες και οι πατριάρχες. Κι εδώ έρχεται ο λαός να παρακαλέσει την Παναγία, όταν η Πόλη κινδυνεύει. Αυτή είναι η Μεγάλη Εκκλησία μας.' },
+  'irene-right1': { who: 'irene', text: 'Μπράβο! Έτσι ακριβώς το λέει κι ο παππούς!' },
+  'irene-right2': { who: 'irene', text: 'Σωστά! Πάρε μια ψηφίδα!' },
+  'irene-wrong1': { who: 'irene', text: 'Χμ, όχι ακριβώς. Άκου ξανά τι είπε ο παππούς.' },
+  'irene-wrong2': { who: 'irene', text: 'Σχεδόν! Δοκίμασε άλλη μια φορά.' },
+  'irene-done': { who: 'irene', text: 'Τέλεια! Μάζεψες όλες τις ψηφίδες! Το ψηφιδωτό είναι έτοιμο!' },
+  'irene-quiz': { who: 'irene', text: 'Τώρα ξέρεις όλη την ιστορία! Για να δούμε… τι θυμάσαι;' }
+};
+
+const KEY_POINTS = [
+  'Οι μεταρρυθμίσεις του Ιουστινιανού έβαλαν έλεγχο στα έσοδα των Δήμων — και οι Δήμοι δυσαρεστήθηκαν.',
+  'Γενάρης 532 μ.Χ.: Πράσινοι και Βένετοι ενώθηκαν στον ιππόδρομο εναντίον της φρουράς και του αυτοκράτορα.',
+  'Οι στασιαστές ξεχύθηκαν στην Πόλη φωνάζοντας «νίκα», λεηλάτησαν την αγορά και έκαψαν δημόσια κτίρια, την Αγία Σοφία και τα προπύλαια του Παλατιού.',
+  'Ανακήρυξαν αυτοκράτορα τον Υπάτιο, έναν αξιωματούχο του παλατιού.',
+  'Η Θεοδώρα έπεισε τον Ιουστινιανό να μη φύγει: «Καλόν εντάφιον η βασιλεία».',
+  'Ο Βελισάριος και ο Ναρσής κατέπνιξαν τη στάση· 30.000 νεκροί· «κανείς δε νίκησε».',
+  'Ο Ιουστινιανός ανέθεσε την Αγία Σοφία στους αρχιτέκτονες Ανθέμιο και Ισίδωρο.',
+  'Νέος ρυθμός: ορθογώνια βασιλική + περίκεντρος ναός με τρούλο = βασιλική με τρούλο.',
+  'Υλικά από κάθε γωνιά του κράτους· 10.000 εργάτες και τεχνίτες· 5 χρόνια.',
+  'Εγκαίνια το 537 μ.Χ. — «Νενίκηκά σε, Σολομώντα!» — η Μεγάλη Εκκλησία, κέντρο της θρησκευτικής και εθνικής ζωής (στέψεις, παρακλήσεις).'
+];
+
+/* ---- σκηνές ----
+   steps: choice {q,opts,a} · multi {q,opts,a:[...]} · order {q,items(σωστή σειρά)} · match {q,chips,boxes,a:[boxIdx ανά chip]}
+          build {q,parts:[{t,d,ok}]} · flip {q,cards} · adventure {q,opts:[{t,say}]}
+   rel: φράσεις της αφήγησης που ξαναδείχνουμε/ξαναπαίζουμε όταν το παιδί κάνει λάθος */
+const SCENES = [
+  { id: 0, title: 'Πρόλογος', img: 'scene-intro', lines: ['leon-00-intro', 'irene-intro'], amb: null, steps: [], kp: 0 },
+  { id: 1, title: 'Τα παράπονα των Δήμων', img: 'scene-hippodrome', lines: ['leon-01-demes'], amb: null, kp: 1,
+    steps: [{ type: 'choice', q: 'Τι ενόχλησε τους Δήμους;',
+      opts: ['Ο Ιουστινιανός έβαλε έλεγχο στα έσοδά τους', 'Ο αυτοκράτορας δεν τους άφησε να μιλήσουν', 'Ο αυτοκράτορας τούς διέταξε να φύγουν από την Πόλη'],
+      a: 0, rel: ['έλεγχο στα έσοδα των Δήμων'] }] },
+  { id: 2, title: 'Γενάρης 532', img: 'scene-hippodrome', lines: ['leon-02-hippodrome'], amb: 'sfx-crowd', ambVol: 0.25, kp: 2,
+    steps: [{ type: 'multi', q: 'Ποιοι δύο ενώθηκαν;', hint: 'Διάλεξε ακριβώς δύο.',
+      opts: ['Πράσινοι', 'Βένετοι', 'η φρουρά των αγώνων', 'ο αυτοκράτορας'],
+      a: [0, 1], rel: ['Πράσινοι και Βένετοι πιάστηκαν στα χέρια', 'οι δυο αντίπαλοι ενώθηκαν'] }] },
+  { id: 3, title: 'Η Πόλη στις φλόγες', img: 'scene-fire', lines: ['leon-03-fire'], amb: 'sfx-fire', ambVol: 0.2, kp: 3, sober: true,
+    steps: [{ type: 'multi', q: 'Τι έκαψαν οι στασιαστές; (Διάλεξε όλα τα σωστά)',
+      opts: ['δημόσια κτίρια', 'την Αγία Σοφία', 'τα προπύλαια του Παλατιού', 'τον ιππόδρομο', 'τα πλοία στο λιμάνι'],
+      a: [0, 1, 2], rel: ['έκαψαν δημόσια κτίρια'] }] },
+  { id: 4, title: 'Ένας νέος «αυτοκράτορας»', img: 'scene-fire', lines: ['leon-04-hypatius'], amb: 'sfx-crowd', ambVol: 0.1, kp: 4, sober: true,
+    steps: [{ type: 'choice', q: 'Ποιον ανακήρυξαν αυτοκράτορα;',
+      opts: ['Υπάτιος', 'Τριβωνιανός', 'Ιωάννης Καππαδόκης', 'Βελισάριος'],
+      a: 0, rel: ['ανακήρυξαν αυτοκράτορα'] }] },
+  { id: 5, title: 'Στο Παλάτι', img: 'scene-palace', lines: ['leon-05-palace', 'theodora'], amb: null, kp: 5, sober: true,
+    glossary: ['πορφύρα'],
+    steps: [
+      { type: 'adventure', q: 'Εσύ είσαι ο Ιουστινιανός. Τι κάνεις;',
+        opts: [
+          { t: 'Φεύγω με τα πλοία', say: 'Ο αληθινός Ιουστινιανός το σκέφτηκε για μια στιγμή! Η Θεοδώρα όμως και οι συνεργάτες του τον έπεισαν ότι η φυγή θα ήταν «το πιο μεγάλο κακό για την Πόλη και την αυτοκρατορία».' },
+          { t: 'Μένω στην Πόλη', say: 'Όπως ο Ιουστινιανός! Η Θεοδώρα και οι συνεργάτες του τον συγκράτησαν: η φυγή θα ήταν «το πιο μεγάλο κακό για την Πόλη και την αυτοκρατορία».' }] },
+      { type: 'choice', q: 'Τι σημαίνει «Καλόν εντάφιον η βασιλεία»;',
+        opts: ['Είναι καλό να πεθαίνει κανείς βασιλιάς', 'Είναι καλό να φεύγει ο βασιλιάς όταν κινδυνεύει', 'Ο βασιλιάς πρέπει να έχει πολλά πλοία και χρήματα'],
+        a: 0, rel: ['Καλόν εντάφιον η βασιλεία'] }] },
+  { id: 6, title: 'Κανείς δε νίκησε', img: 'scene-aftermath', lines: ['leon-06-aftermath'], amb: null, kp: 6, sober: true,
+    steps: [
+      { type: 'order', q: 'Βάλε στη σειρά τα γεγονότα, όπως έγιναν.',
+        items: ['ταραχές στον ιππόδρομο', 'φωτιές στην Πόλη', 'ο Υπάτιος «αυτοκράτορας»', 'η φρουρά περικυκλώνει τον ιππόδρομο'],
+        hint: 'Θυμήσου πώς τα είπε ο παππούς: πρώτα ξέσπασαν ταραχές στον ιππόδρομο… και στο τέλος η φρουρά τον περικύκλωσε.' },
+      { type: 'flip', q: 'Γιατί «κανείς δε νίκησε»; Άνοιξε τις κάρτες.',
+        cards: ['30.000 άνθρωποι έχασαν τη ζωή τους.', 'Οι αγώνες του ιπποδρόμου διακόπηκαν και κάθε φωνή λαϊκής διαμαρτυρίας σώπασε.', 'Μεγάλο μέρος της Πόλης καταστράφηκε και το γόητρο του αυτοκράτορα πληγώθηκε.'] }] },
+  { id: 7, title: 'Δύο αρχιτέκτονες', img: 'scene-architects', lines: ['leon-07-architects'], amb: null, kp: 7,
+    steps: [{ type: 'match', q: 'Ποιος ήταν ποιος; Βάλε κάθε όνομα στο σωστό κουτί.',
+      chips: ['Ανθέμιος', 'Ισίδωρος', 'Βελισάριος', 'Ναρσής'], boxes: ['αρχιτέκτονες της Αγίας Σοφίας', 'στρατηγοί'],
+      a: [0, 0, 1, 1], rel: ['τον Ανθέμιο και τον Ισίδωρο'],
+      hint: 'Ο Βελισάριος και ο Ναρσής ήταν οι στρατηγοί που κατέπνιξαν τη στάση.' }] },
+  { id: 8, title: 'Ένας νέος ρυθμός', img: 'scene-architects', lines: ['leon-08-style'], amb: null, kp: 8, payoff: true, glossary: ['ρυθμός', 'περίκεντρος'],
+    prompt: 'Οι δύο αρχιτέκτονες ήθελαν να πρωτοτυπήσουν: ένωσαν δύο σχέδια ναών. Ποια δύο; Πάτα τα σχέδια για να τα βάλεις στο τραπέζι τους.',
+    steps: [{ type: 'build', q: 'Φτιάξε το νέο σχέδιο',
+      hint: 'Οι αρχιτέκτονες ένωσαν τον ρυθμό της ορθογώνιας βασιλικής με τον περίκεντρο ναό με τρούλο.',
+      parts: [
+        { id: 'basilica', t: 'ορθογώνια βασιλική', d: 'ο ρυθμός των πρώτων χριστιανικών ναών', ok: true },
+        { id: 'central', t: 'περίκεντρος ναός με τρούλο', d: 'στρογγυλό ή πολυγωνικό κτίριο με τρούλο', ok: true },
+        { id: 'temple', t: 'αρχαίος ναός με κίονες', d: 'ναός με σειρές από κίονες', ok: false }] }] },
+  { id: 9, title: 'Δέκα χιλιάδες χέρια', img: 'scene-building', lines: ['leon-09-building'], amb: 'sfx-build', ambVol: 0.25, kp: 9, after: 'timeline',
+    steps: [
+      { type: 'choice', num: true, q: 'Πόσοι εργάτες και τεχνίτες δούλεψαν;', opts: ['1.000', '10.000', '30.000'], a: 1, rel: ['Δέκα χιλιάδες εργάτες και τεχνίτες'] },
+      { type: 'choice', num: true, q: 'Πόσα χρόνια δούλεψαν;', opts: ['5', '10', '15'], a: 0, rel: ['πέντε χρόνια'] },
+      { type: 'choice', num: true, q: 'Η στάση έγινε το 532. Πότε έγιναν τα εγκαίνια; 532 + 5 = ;', opts: ['527', '537', '542'], a: 1, rel: ['πέντε χρόνια'] }] },
+  { id: 10, title: 'Τα εγκαίνια', img: 'scene-dome', lines: ['leon-10-inauguration', 'justinian', 'leon-11-epilogue'], amb: 'sfx-choir', ambVol: 0.25, kp: 10,
+    steps: [
+      { type: 'choice', q: 'Συμπλήρωσε τη φράση: «Νενίκηκά σε, ______!»', opts: ['Σολομώντα', 'Κωνσταντίνε', 'Θεοδώρα'], a: 0, rel: ['Νενίκηκά σε, Σολομώντα!'] },
+      { type: 'multi', q: 'Τι γινόταν στην Αγία Σοφία; (Διάλεξε όλα τα σωστά)', opts: ['στέψεις αυτοκρατόρων και πατριαρχών', 'παρακλήσεις του λαού στην Παναγία', 'αρματοδρομίες'],
+        a: [0, 1], rel: ['εδώ στέφονται οι αυτοκράτορες και οι πατριάρχες', 'ο λαός να παρακαλέσει την Παναγία'] }] }
+];
+
+/* γλωσσάρι — ορισμοί του βιβλίου όπου υπάρχουν (kp = από ποια ψηφίδα ξεκλειδώνει) */
+const GLOSSARY = [
+  { w: 'Δήμοι', d: 'Οι οργανωτές των ιπποδρομιών. Οπαδοί τους ήταν οι Πράσινοι και οι Βένετοι.', kp: 1 },
+  { w: 'στάση του «νίκα»', d: 'Οι ταραχές του 532 μ.Χ. στην Πόλη. «Νίκα – νίκα» ήταν το σύνθημα των θεατών για την ενίσχυση των ηνιόχων στις αρματοδρομίες.', kp: 2 },
+  { w: 'στασιαστές', d: 'Όσοι έκαναν τη στάση: οι Πράσινοι και οι Βένετοι, και πολλοί δυσαρεστημένοι κάτοικοι της Πόλης.', kp: 3 },
+  { w: 'πορφύρα', d: 'Βαθύ κόκκινο μεταξωτό ύφασμα που φορούσαν μόνο οι βασιλιάδες.', kp: 5 },
+  { w: 'εντάφιον', d: '«Καλόν εντάφιον η βασιλεία» = Είναι καλό να πεθαίνει κανείς βασιλιάς.', kp: 5 },
+  { w: 'ρυθμός', d: 'Σχέδιο ναού με χαρακτηριστικά γνωρίσματα.', kp: 8 },
+  { w: 'περίκεντρος', d: 'Κτίριο στρογγυλό ή πολυγωνικό με τρούλο, όπως το Πάνθεον στη Ρώμη.', kp: 8 },
+  { w: 'τρούλος', d: 'Ο μεγάλος στρογγυλός θόλος στην κορυφή του ναού. Στην Αγία Σοφία «μοιάζει ως να κρέμεται από τον ουρανό με χρυσή αλυσίδα» (Προκόπιος).', kp: 8 },
+  { w: 'εγκαίνια', d: 'Η πρώτη επίσημη τελετή ενός νέου ναού. Η Αγία Σοφία εγκαινιάστηκε το 537 μ.Χ.', kp: 10 }
+];
+
+const PEOPLE = [
+  { n: 'Ιουστινιανός', d: 'ο αυτοκράτορας· έβαλε έλεγχο στα έσοδα των Δήμων και έχτισε την Αγία Σοφία.', kp: 1 },
+  { n: 'Ιωάννης Καππαδόκης', d: 'ο λογοθέτης των οικονομικών.', kp: 2 },
+  { n: 'Τριβωνιανός', d: 'ο νομοθέτης.', kp: 2 },
+  { n: 'Υπάτιος', d: 'αξιωματούχος του παλατιού· οι στασιαστές τον ανακήρυξαν αυτοκράτορα.', kp: 4 },
+  { n: 'Θεοδώρα', d: 'η αυτοκράτειρα· έπεισε τον Ιουστινιανό να μη φύγει.', kp: 5 },
+  { n: 'Βελισάριος', d: 'στρατηγός· κατέπνιξε τη στάση μαζί με τον Ναρσή.', kp: 6 },
+  { n: 'Ναρσής', d: 'στρατηγός· κατέπνιξε τη στάση μαζί με τον Βελισάριο.', kp: 6 },
+  { n: 'Ανθέμιος', d: 'ονομαστός Έλληνας αρχιτέκτονας της Αγίας Σοφίας.', kp: 7 },
+  { n: 'Ισίδωρος', d: 'ονομαστός Έλληνας αρχιτέκτονας της Αγίας Σοφίας.', kp: 7 }
+];
+
+/* ---- τράπεζα ερωτήσεων «Τι θυμάσαι;» ---- */
+const TF = ['Σωστό', 'Λάθος'];
+const QUIZ_BANK = [
+  { kp: 1, fmt: 'choice', type: 'choice', q: 'Τι ενόχλησε τους Δήμους πριν από τη στάση;', opts: ['Ο Ιουστινιανός έβαλε έλεγχο στα έσοδά τους', 'Ο αυτοκράτορας έκλεισε τον ιππόδρομο', 'Ο αυτοκράτορας έδιωξε τους οπαδούς τους'], a: 0, why: 'Οι μεταρρυθμίσεις του Ιουστινιανού έβαλαν έλεγχο στα έσοδα των Δήμων.' },
+  { kp: 1, fmt: 'tf', type: 'choice', noShuffle: true, q: 'Ο Ιουστινιανός δεν άκουσε καθόλου τα παράπονα των αρχηγών των Δήμων.', opts: TF, a: 1, why: 'Τους άκουσε με προσοχή, αλλά δεν άλλαξε τις αποφάσεις του.' },
+  { kp: 2, fmt: 'year', type: 'choice', noShuffle: true, q: 'Πότε έγινε η στάση του νίκα;', opts: ['527 μ.Χ.', '532 μ.Χ.', '537 μ.Χ.'], a: 1, why: 'Η στάση έγινε τον Γενάρη του 532 μ.Χ.' },
+  { kp: 2, fmt: 'choice', type: 'choice', q: 'Ποιοι ενώθηκαν στον ιππόδρομο εναντίον της φρουράς και του αυτοκράτορα;', opts: ['Πράσινοι και Βένετοι', 'Πράσινοι και η φρουρά', 'Βένετοι και ο αυτοκράτορας'], a: 0, why: 'Οι αντίπαλοι Πράσινοι και Βένετοι ενώθηκαν εναντίον της φρουράς και του αυτοκράτορα.' },
+  { kp: 2, fmt: 'tf', type: 'choice', noShuffle: true, q: 'Στον ιππόδρομο οι Πράσινοι και οι Βένετοι έμειναν αντίπαλοι μέχρι το τέλος.', opts: TF, a: 1, why: 'Οι δύο αντίπαλες ομάδες ενώθηκαν και στράφηκαν κατά της φρουράς.' },
+  { kp: 3, fmt: 'choice', type: 'choice', q: 'Τι φώναζαν οι στασιαστές καθώς ξεχύνονταν στην Πόλη;', opts: ['«νίκα, νίκα!»', '«Ζήτω ο Υπάτιος!»', '«Καλόν εντάφιον η βασιλεία!»'], a: 0, why: "Φώναζαν «νίκα – νίκα», γι' αυτό λέγεται «στάση του νίκα»." },
+  { kp: 3, fmt: 'tf', type: 'choice', noShuffle: true, q: 'Οι στασιαστές έκαψαν την Αγία Σοφία και τα προπύλαια του Παλατιού.', opts: TF, a: 0, why: 'Πυρπόλησαν δημόσια κτίρια, την Αγία Σοφία και τα προπύλαια του Παλατιού.' },
+  { kp: 4, fmt: 'choice', type: 'choice', q: 'Ποιον ανακήρυξαν αυτοκράτορα οι στασιαστές;', opts: ['Τον Υπάτιο', 'Τον Βελισάριο', 'Τον Ανθέμιο'], a: 0, why: 'Ανακήρυξαν αυτοκράτορα τον Υπάτιο, έναν αξιωματούχο του παλατιού.' },
+  { kp: 4, fmt: 'tf', type: 'choice', noShuffle: true, q: 'Ο Υπάτιος ήταν αξιωματούχος του παλατιού.', opts: TF, a: 0, why: 'Οι στασιαστές «επιστράτευσαν» έναν αξιωματούχο του παλατιού, τον Υπάτιο.' },
+  { kp: 5, fmt: 'choice', type: 'choice', q: 'Ποιος έπεισε τον Ιουστινιανό να μη φύγει από την Πόλη;', opts: ['Η αυτοκράτειρα Θεοδώρα', 'Ο Υπάτιος', 'Ο Τριβωνιανός'], a: 0, why: 'Η Θεοδώρα στήριξε τον Ιουστινιανό και τον έπεισε να μην παραιτηθεί.' },
+  { kp: 5, fmt: 'choice', type: 'choice', q: 'Τι σημαίνει «Καλόν εντάφιον η βασιλεία»;', opts: ['Είναι καλό να πεθαίνει κανείς βασιλιάς', 'Είναι καλό να φεύγει ο βασιλιάς', 'Η βασιλεία έχει όμορφα ρούχα'], a: 0, why: 'Η Θεοδώρα είπε ότι είναι καλό να πεθαίνει κανείς βασιλιάς, παρά να φύγει.' },
+  { kp: 5, fmt: 'match', type: 'match', q: 'Ταίριαξε κάθε πρόσωπο με τον ρόλο του.', chips: ['Θεοδώρα', 'Υπάτιος', 'Βελισάριος'], boxes: ['αυτοκράτειρα', 'αξιωματούχος του παλατιού', 'στρατηγός'], a: [0, 1, 2], why: 'Θεοδώρα: αυτοκράτειρα · Υπάτιος: αξιωματούχος του παλατιού · Βελισάριος: στρατηγός.' },
+  { kp: 6, fmt: 'choice', type: 'choice', q: 'Ποιοι στρατηγοί κατέπνιξαν τη στάση;', opts: ['Ο Βελισάριος και ο Ναρσής', 'Ο Ανθέμιος και ο Ισίδωρος', 'Ο Ιωάννης Καππαδόκης και ο Τριβωνιανός'], a: 0, why: 'Ο Ιουστινιανός διέταξε τους στρατηγούς Βελισάριο και Ναρσή να καταπνίξουν τη στάση.' },
+  { kp: 6, fmt: 'choice', type: 'choice', q: 'Πόσοι άνθρωποι έχασαν τη ζωή τους στη στάση;', opts: ['3.000', '30.000', '300.000'], a: 1, why: 'Τριάντα χιλιάδες άνθρωποι έχασαν τη ζωή τους.' },
+  { kp: 6, fmt: 'order', type: 'order', q: 'Βάλε στη σειρά τα γεγονότα.', items: ['ξέσπασαν ταραχές στον ιππόδρομο', 'οι στασιαστές ξεχύθηκαν στην Πόλη', 'ανακήρυξαν αυτοκράτορα τον Υπάτιο', 'η φρουρά περικύκλωσε τον ιππόδρομο'], why: 'Πρώτα οι ταραχές στον ιππόδρομο, μετά η Πόλη, ο Υπάτιος και στο τέλος η φρουρά.' },
+  { kp: 6, fmt: 'tf', type: 'choice', noShuffle: true, q: 'Στη στάση του νίκα νίκησαν οι στασιαστές.', opts: TF, a: 1, why: 'Τελικά, κανείς δε νίκησε στη στάση του νίκα.' },
+  { kp: 7, fmt: 'choice', type: 'choice', q: 'Ποιοι αρχιτέκτονες έχτισαν την Αγία Σοφία;', opts: ['Ο Ανθέμιος και ο Ισίδωρος', 'Ο Βελισάριος και ο Ναρσής', 'Ο Υπάτιος και ο Τριβωνιανός'], a: 0, why: 'Ο Ιουστινιανός ανέθεσε το χτίσιμο στους Ανθέμιο και Ισίδωρο.' },
+  { kp: 7, fmt: 'match', type: 'match', q: 'Ποιος ήταν ποιος; Βάλε τα ονόματα στο σωστό κουτί.', chips: ['Ανθέμιος', 'Ισίδωρος', 'Βελισάριος', 'Ναρσής'], boxes: ['αρχιτέκτονες', 'στρατηγοί'], a: [0, 0, 1, 1], why: 'Ανθέμιος και Ισίδωρος: αρχιτέκτονες · Βελισάριος και Ναρσής: στρατηγοί.' },
+  { kp: 7, fmt: 'tf', type: 'choice', noShuffle: true, q: 'Ο Ιουστινιανός ήθελε έναν ναό που να ζήσει αιώνες και όμοιός του να μην υπάρχει πουθενά.', opts: TF, a: 0, why: 'Αυτή ήταν η επιθυμία και η εντολή του αυτοκράτορα.' },
+  { kp: 8, fmt: 'choice', type: 'choice', q: 'Ποιον νέο ρυθμό δημιούργησαν οι αρχιτέκτονες;', opts: ['Τη βασιλική με τρούλο', 'Την ορθογώνια βασιλική', 'Τον περίκεντρο ναό'], a: 0, why: 'Ένωσαν τη βασιλική και τον περίκεντρο ναό και γεννήθηκε η βασιλική με τρούλο.' },
+  { kp: 8, fmt: 'choice', type: 'choice', q: 'Ποια δύο σχέδια ένωσαν οι αρχιτέκτονες;', opts: ['Ορθογώνια βασιλική και περίκεντρο ναό με τρούλο', 'Αρχαίο ναό και ορθογώνια βασιλική', 'Δύο περίκεντρους ναούς'], a: 0, why: 'Συνδύασαν τον ρυθμό της ορθογώνιας βασιλικής με τον περίκεντρο ναό με τρούλο.' },
+  { kp: 9, fmt: 'choice', type: 'choice', q: 'Πόσα χρόνια δούλεψαν οι εργάτες και οι τεχνίτες;', opts: ['5 χρόνια', '10 χρόνια', '15 χρόνια'], a: 0, why: 'Δέκα χιλιάδες εργάτες και τεχνίτες δούλεψαν πέντε χρόνια χωρίς διακοπή.' },
+  { kp: 9, fmt: 'choice', type: 'choice', q: 'Από πού ήρθαν τα πολύτιμα μάρμαρα και τα υλικά;', opts: ['Από κάθε γωνιά του κράτους', 'Μόνο από την Πόλη', 'Μόνο από τη Ρώμη'], a: 0, why: 'Πολύτιμα μάρμαρα και δυσεύρετα υλικά προσφέρθηκαν από κάθε γωνιά του κράτους.' },
+  { kp: 10, fmt: 'year', type: 'choice', noShuffle: true, q: 'Πότε έγιναν τα εγκαίνια της Αγίας Σοφίας;', opts: ['527 μ.Χ.', '532 μ.Χ.', '537 μ.Χ.'], a: 2, why: 'Η Αγία Σοφία εγκαινιάστηκε το 537 μ.Χ.' },
+  { kp: 10, fmt: 'choice', type: 'choice', q: 'Τι ψιθύρισε ο Ιουστινιανός στα εγκαίνια;', opts: ['«Νενίκηκά σε, Σολομώντα!»', '«Καλόν εντάφιον η βασιλεία!»', '«νίκα, νίκα!»'], a: 0, why: 'Σήκωσε τα μάτια στον ουρανό και ψιθύρισε: «νενίκηκά σε Σολομώντα!».' },
+  { kp: 10, fmt: 'tf', type: 'choice', noShuffle: true, q: 'Στην Αγία Σοφία στέφονταν οι αυτοκράτορες και οι πατριάρχες.', opts: TF, a: 0, why: 'Εκεί στέφονταν οι αυτοκράτορες και οι πατριάρχες.' },
+  { kp: 10, fmt: 'tf', type: 'choice', noShuffle: true, q: 'Η Μεγάλη Εκκλησία ήταν κέντρο της θρησκευτικής και της εθνικής ζωής.', opts: TF, a: 0, why: 'Η Μεγάλη Εκκλησία έγινε κέντρο της θρησκευτικής και της εθνικής ζωής του Βυζαντίου.' }
+];
+
+/* ---- βοηθητικά ---- */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(arr, rng) { rng = rng || Math.random; const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function linesOf(sc) { return sc.lines.map(id => ({ id, who: VOICES[id].who, text: VOICES[id].text, label: VOICES[id].label || '' })); }
+function audioIds() { const s = new Set(Object.keys(VOICES)); SFX.forEach(x => s.add(x)); return Array.from(s); }
+/* ποια γραμμή της αφήγησης περιέχει τη φράση rel */
+function lineWith(sc, rel) { return sc.lines.find(id => VOICES[id].text.indexOf(rel) >= 0) || null; }
+/* HTML κειμένου με σημειωμένες τις προτάσεις που περιέχουν κάποια από τις rels */
+function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function markedHtml(text, rels) {
+  const segs = text.match(/[^.!?]+[.!?]*\s*/g) || [text];
+  return segs.map(s => (rels || []).some(r => s.indexOf(r) >= 0) ? '<mark class="hl">' + escHtml(s.trim()) + '</mark> ' : escHtml(s)).join('');
+}
+/* έλεγχοι απαντήσεων */
+function checkChoice(st, i) { return i === st.a; }
+function checkMulti(st, sel) {
+  const s = Array.from(sel).sort((x, y) => x - y);
+  const wrong = s.filter(i => st.a.indexOf(i) < 0);
+  const missing = st.a.filter(i => s.indexOf(i) < 0);
+  return { ok: wrong.length === 0 && missing.length === 0, wrong, missing };
+}
+function checkOrderPrefix(st, arr) { return arr.every((v, i) => v === i); }
+function checkOrder(st, arr) { return arr.length === st.items.length && checkOrderPrefix(st, arr); }
+function checkMatch(st, chip, box) { return st.a[chip] === box; }
+function checkBuild(st, partIdx) { return !!st.parts[partIdx].ok; }
+function starsFor(score) { return score >= 8 ? 3 : score >= 7 ? 2 : score >= 5 ? 1 : 0; }
+function pickQuiz(rng) {
+  rng = rng || Math.random;
+  const kps = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], rng).slice(0, 8);
+  const items = kps.map(k => { const c = QUIZ_BANK.filter(x => x.kp === k); return c[Math.floor(rng() * c.length)]; });
+  return shuffle(items, rng);
+}
+if (typeof module !== 'undefined') module.exports = { IMAGES, SFX, SPEAKERS, VOICES, KEY_POINTS, SCENES, GLOSSARY, PEOPLE, QUIZ_BANK, mulberry32, shuffle, linesOf, audioIds, lineWith, markedHtml, checkChoice, checkMulti, checkOrder, checkOrderPrefix, checkMatch, checkBuild, starsFor, pickQuiz };
+</script>
+<script src="../feedback.js"></script>
+<script>
+(function () {
+'use strict';
+/* ====== ΕΝΑΡΞΗ / ΚΑΤΑΣΤΑΣΗ ====== */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('sophia.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('sophia.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const P = {
+  scene: store.get('scene', 0), tiles: store.get('tiles', null) || new Array(10).fill(0),
+  stars: store.get('stars', 0), muted: store.get('muted', false), heard: store.get('heard', []), done: store.get('done', false)
+};
+if (!Array.isArray(P.tiles) || P.tiles.length !== 10) P.tiles = new Array(10).fill(0);
+const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const esc = escHtml;
+let S = null;          // κατάσταση τρέχουσας σκηνής
+let wrongCount = 0, rightCount = 0;
+
+/* ====== ΑΒΑΤΑΡ ====== */
+function avatar(who) {
+  const f = '#e3b184';
+  const A = {
+    leon: `<circle cx="20" cy="22" r="11" fill="${f}"/><path d="M8 24q0 14 12 14t12-14q-4 6-12 6T8 24z" fill="#eee"/><path d="M9 17q2-10 11-10t11 10q-6-5-11-5T9 17z" fill="#ddd"/><circle cx="16" cy="21" r="1.4" fill="#222"/><circle cx="24" cy="21" r="1.4" fill="#222"/><path d="M5 40q15-10 30 0z" fill="#8a6a45"/>`,
+    irene: `<circle cx="20" cy="21" r="10" fill="${f}"/><path d="M9 20q1-12 11-12t11 12q-4-6-11-6T9 20z" fill="#2a1a20"/><path d="M30 18q6 10 2 18" stroke="#2a1a20" stroke-width="4" fill="none"/><circle cx="16" cy="21" r="1.4" fill="#222"/><circle cx="24" cy="21" r="1.4" fill="#222"/><path d="M17 26q3 3 6 0" stroke="#a33" stroke-width="1.4" fill="none"/><path d="M6 40q14-9 28 0z" fill="#3f6fb5"/>`,
+    theodora: `<path d="M6 40q-2-22 14-24q16 2 14 24z" fill="#6b2d91"/><circle cx="20" cy="22" r="9" fill="${f}"/><path d="M11 13l3-5 3 4 3-6 3 6 3-4 3 5z" fill="#d4a72c"/><circle cx="16.5" cy="22" r="1.3" fill="#222"/><circle cx="23.5" cy="22" r="1.3" fill="#222"/><path d="M17 27q3 2.5 6 0" stroke="#a33" stroke-width="1.3" fill="none"/>`,
+    justinian: `<path d="M5 40q15-12 30 0z" fill="#6b2d91"/><circle cx="20" cy="22" r="10" fill="${f}"/><path d="M10 27q10 14 20 0q-2 6-10 6t-10-6z" fill="#4a3b36"/><path d="M11 13l3-5 3 4 3-6 3 6 3-4 3 5z" fill="#d4a72c"/><circle cx="16.5" cy="21" r="1.3" fill="#222"/><circle cx="23.5" cy="21" r="1.3" fill="#222"/>`
+  };
+  return `<svg viewBox="0 0 40 40" aria-hidden="true">${A[who] || A.leon}</svg>`;
+}
+
+/* ====== ΗΧΟΣ ====== */
+const voice = new Audio(); voice.preload = 'auto';
+const amb = new Audio(); amb.loop = true;
+let vTok = 0, fadeT = null, voicePlaying = false, ambPlaying = false;
+function stopVoice() { vTok++; voicePlaying = false; voice.onended = voice.onerror = voice.ontimeupdate = null; try { voice.pause(); } catch (e) {} }
+function playVoice(id, h) {
+  stopVoice(); const tok = vTok; h = h || {};
+  if (P.muted) { h.onFail && h.onFail('muted'); return; }
+  let done = false;
+  const fin = (f, a) => { if (done || tok !== vTok) return; done = true; voicePlaying = false; f && f(a); };
+  try {
+    voice.src = 'audio/' + id + '.mp3'; voice.volume = 1;
+    voice.ontimeupdate = () => { if (tok === vTok && voice.duration && h.onTime) h.onTime(voice.currentTime / voice.duration); };
+    voice.onended = () => fin(h.onEnd);
+    voice.onerror = () => fin(h.onFail, 'error');
+    voicePlaying = true;
+    const p = voice.play();
+    if (p && p.catch) p.catch(() => fin(h.onFail, 'blocked'));
+  } catch (e) { fin(h.onFail, 'error'); }
+}
+function sfx(id, vol) { if (P.muted) return; try { const a = new Audio('audio/' + id + '.mp3'); a.volume = vol == null ? 0.6 : vol; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+function ambStart(id, vol) {
+  ambKill(); if (P.muted || !id) return;
+  try { amb.src = 'audio/' + id + '.mp3'; amb.volume = vol || 0.25; ambPlaying = true; const p = amb.play(); if (p && p.catch) p.catch(() => { ambPlaying = false; }); } catch (e) {}
+}
+function ambKill() { clearInterval(fadeT); ambPlaying = false; try { amb.pause(); } catch (e) {} }
+function ambFade() {
+  clearInterval(fadeT); if (!ambPlaying) return;
+  fadeT = setInterval(() => { if (amb.volume > 0.03) amb.volume = Math.max(0, amb.volume - 0.03); else { ambKill(); } }, 120);
+}
+function stopAll() { stopVoice(); ambKill(); }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (voicePlaying) { voice.pause(); S && (S.resumeVoice = true); } if (ambPlaying) amb.pause(); }
+  else { if (S && S.resumeVoice) { S.resumeVoice = false; try { voice.play().catch(() => {}); } catch (e) {} } if (ambPlaying) { try { amb.play().catch(() => {}); } catch (e) {} } }
+});
+
+function setMuted(m) {
+  P.muted = m; store.set('muted', m);
+  document.querySelectorAll('#hMute,#sMute,#mMute,#qMute,#jMute').forEach(b => { b.textContent = b.id === 'hMute' ? (m ? '🔇 Χωρίς ήχο' : '🔊 Ήχος') : (m ? '🔇' : '🔊'); });
+  if (m) { const wasNarr = S && S.narrActive; stopAll(); if (wasNarr) S.narrActive.mutedNow(); }
+}
+
+/* ====== ΟΘΟΝΕΣ ====== */
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
+  if (id !== 'story') { if (S) S.narrTok = ++nTok; stopAll(); }
+  const sc = document.querySelector('#s-' + id + ' .scroll'); if (sc) sc.scrollTop = 0;
+}
+function bar(id, skip) {
+  const b = $(id); if (!b.children.length) for (let i = 0; i < 10; i++) b.appendChild(el('i'));
+  Array.from(b.children).forEach((c, i) => { if (i !== skip) c.className = P.tiles[i] ? 's' + P.tiles[i] : ''; });
+}
+function tilesCount() { return P.tiles.filter(Boolean).length; }
+
+/* ====== ΨΗΦΙΔΩΤΟ (SVG) ====== */
+const REGIONS = {
+  10: '<rect x="0" y="0" width="300" height="220" rx="12"/>',
+  5: '<path d="M52 142Q52 100 105 100V142Z"/>',
+  6: '<path d="M248 142Q248 100 195 100V142Z"/>',
+  8: '<path d="M108 120Q108 52 150 52Q192 52 192 120Z"/>',
+  7: '<path d="M114 106h8v14h-8zM130 100h8v20h-8zM146 98h8v22h-8zM162 100h8v20h-8zM178 106h8v14h-8z"/>',
+  9: '<path d="M147 26h6v8h8v6h-8v12h-6V40h-8v-6h8z"/>',
+  2: '<path d="M36 142H105V190H36Z"/>',
+  3: '<path d="M195 142H264V190H195Z"/>',
+  4: '<path d="M105 120H195V190H105Z"/>',
+  1: '<path d="M18 190H282V214H18Z"/>'
+};
+const REG_COL = { 1: '#8d6b3f', 2: '#b5523b', 3: '#b5523b', 4: '#7a3aa5', 5: '#2e8b7a', 6: '#2e8b7a', 7: '#f6e08e', 8: '#d4a72c', 9: '#f6e08e', 10: '#3b5aa0' };
+let mosN = 0;
+function mosaicSVG(tiles) {
+  const pid = 'tess' + (++mosN);
+  let h = '<svg class="mos" viewBox="0 0 300 220" role="img" aria-label="Ψηφιδωτό της Αγίας Σοφίας"><defs><pattern id="' + pid + '" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7V7H0Z" fill="none" stroke="rgba(40,20,60,.22)" stroke-width=".7"/></pattern></defs>';
+  [10, 5, 6, 8, 7, 9, 2, 3, 4, 1].forEach((k, n) => {
+    const t = tiles[k - 1], p = REGIONS[k].replace(/^<(\w+)/, '<$1 class="r' + (t ? ' e s' + t : '') + '" ' + (t ? 'style="fill:' + REG_COL[k] + ';animation-delay:' + (n * 0.12) + 's"' : ''));
+    h += p;
+    if (t) h += REGIONS[k].replace(/^<(\w+)/, '<$1 fill="url(#' + pid + ')" stroke="none" pointer-events="none"');
+  });
+  return h + '</svg>';
+}
+function renderHome() {
+  const t = tilesCount(), st = P.stars;
+  $('#hTiles').textContent = 'Ψηφίδες ' + t + '/10';
+  $('#hStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+  $('#hMosBox').innerHTML = mosaicSVG(P.tiles);
+  const start = $('#hStart'), re = $('#hRestart');
+  if (P.scene >= 11) { start.textContent = '▶ Άκου ξανά την ιστορία'; re.hidden = true; }
+  else if (P.scene > 0) { start.textContent = '▶ Συνέχισε (σκηνή ' + P.scene + ')'; re.hidden = false; }
+  else { start.textContent = '▶ Ξεκίνα την ιστορία'; re.hidden = true; }
+  const q = $('#hQuiz'); q.textContent = P.done ? '🧠 Τι θυμάσαι;' : '🔒 Τι θυμάσαι;'; q.style.opacity = P.done ? 1 : .6;
+}
+function goHome() { show('home'); renderHome(); }
+
+/* ====== ΑΦΗΓΗΣΗ ====== */
+let nTok = 0;
+function setSub(line) {
+  $('#spk').innerHTML = avatar(line.who) + '<div>' + (line.label ? esc(line.label) : SPEAKERS[line.who]) + '</div>';
+  const sub = $('#sub'); sub.className = 'sub';
+  sub.innerHTML = line.text.split(' ').map(w => '<span class="w">' + esc(w) + '</span>').join(' ');
+  S.words = Array.from(sub.children);
+}
+function reveal(f) { const n = Math.ceil(f * S.words.length * 1.1); S.words.forEach((w, i) => w.classList.toggle('on', i < n)); }
+function revealAll() { $('#sub').classList.add('full'); }
+function hideMain() { clearTimeout(S && S.mainT); $('#bMain').hidden = true; }
+function showMain(label, fn, delay) {
+  clearTimeout(S.mainT);
+  const go = () => { const b = $('#bMain'); b.textContent = label; b.hidden = false; b.onclick = () => { b.hidden = true; fn(); }; };
+  if (delay) { $('#bMain').hidden = true; S.mainT = setTimeout(go, delay); } else go();
+}
+/* αναπαράγει γραμμές διαδοχικά· opts.quiet = επανάληψη (χωρίς κουμπί «Συνέχεια») */
+function narrate(lines, opts) {
+  const tok = ++nTok; S.narrTok = tok; let i = 0, failed = false, cur = null;
+  const live = () => tok === nTok;
+  const api = { mutedNow() { if (!live() || !cur) return; failed = true; lineFail(cur); } };
+  S.narrActive = api;
+  const finishAll = () => { if (!live()) return; S.narrActive = null; $('#bSkip').hidden = true; opts.onDone && opts.onDone(failed); };
+  const next = () => {
+    if (!live()) return;
+    if (i >= lines.length) { finishAll(); return; }
+    const ln = lines[i++]; cur = ln; setSub(ln);
+    playVoice(ln.id, {
+      onTime: f => live() && reveal(f),
+      onEnd: () => { if (!live()) return; revealAll(); setTimeout(next, 350); },
+      onFail: () => { if (!live()) return; failed = true; lineFail(ln); }
+    });
+  };
+  const lineFail = (ln) => {
+    revealAll(); i = Math.max(i, lines.indexOf(ln) + 1);
+    if (opts.quiet) { setTimeout(next, 2200); return; }
+    showMain(i >= lines.length ? 'Συνέχεια ▶' : 'Συνέχεια ▶', () => { hideMain(); next(); }, 3000);
+  };
+  api.skip = () => { nTok++; stopVoice(); S.narrActive = null; setSub(lines[lines.length - 1]); revealAll(); $('#bSkip').hidden = true; opts.onDone && opts.onDone(false); };
+  S.skipFn = api.skip;
+  $('#bSkip').hidden = !(opts.skippable && P.heard.indexOf(S.i) >= 0 && !P.muted);
+  next();
+}
+function replayNarr() { if (!S || !S.narrDone) return; const sc = SCENES[S.i]; const keepMain = !$('#bMain').hidden; narrate(linesOf(sc), { quiet: true, onDone() { } }); if (keepMain) $('#bMain').hidden = false; }
+
+/* ====== ΣΚΗΝΕΣ ====== */
+function setPic(name) {
+  const st = $('#stage'); st.querySelectorAll('img').forEach(i => { i.classList.add('out'); setTimeout(() => i.remove(), 700); });
+  const img = new Image(); img.alt = ''; img.onerror = () => img.remove(); img.src = 'img/' + name + '.jpg'; st.insertBefore(img, $('#sTag'));
+}
+function startScene(i) {
+  const sc = SCENES[i]; stopAll(); nTok++;
+  S = { i, first: true, k: 0, wc: 0, mainT: null, resumeVoice: false };
+  P.scene = i; store.set('scene', i);
+  show('story'); setPic(sc.img); bar('#sBar');
+  $('#sTag').textContent = i ? 'Σκηνή ' + i + ' · ' + sc.title : sc.title;
+  ['#gl', '#fb', '#awardBox'].forEach(s => $(s).innerHTML = '');
+  const it = $('#inter'); it.hidden = true; it.innerHTML = '';
+  $('#narr').hidden = false; hideMain(); $('#bReplay').hidden = true; $('#bSkip').hidden = true;
+  ambStart(sc.amb, sc.ambVol);
+  if (sc.payoff) { $('#narr').hidden = false; setSub({ who: 'irene', text: sc.prompt }); revealAll(); S.words.forEach(w => w.classList.add('on')); runSteps(); }
+  else narrate(linesOf(sc), { skippable: true, onDone: failed => { ambFade(); if (!failed) markHeard(i); S.narrDone = true; $('#bReplay').hidden = false; afterNarr(); } });
+}
+function markHeard(i) { if (P.heard.indexOf(i) < 0) { P.heard.push(i); store.set('heard', P.heard); } }
+function afterNarr() {
+  const sc = SCENES[S.i]; showGlossary(sc);
+  if (sc.steps.length) runSteps(); else award();
+}
+function showGlossary(sc) {
+  const g = $('#gl'); g.innerHTML = '';
+  if (!sc.glossary) return;
+  const chips = el('div', 'chips'), def = el('div');
+  sc.glossary.forEach(w => {
+    const e = GLOSSARY.find(x => x.w === w); const b = el('button', 'chip', '📖 ' + esc(w));
+    b.onclick = () => { def.innerHTML = '<div class="gdef"><b>' + esc(e.w) + ':</b> ' + esc(e.d) + '</div>'; };
+    chips.appendChild(b);
+  });
+  g.append(chips, def);
+}
+function runSteps() {
+  const sc = SCENES[S.i]; S.k = 0;
+  const step = () => {
+    if (S.k >= sc.steps.length) { $('#inter').hidden = true; stepsDone(); return; }
+    const st = sc.steps[S.k++]; const box = $('#inter'); box.hidden = false; $('#fb').innerHTML = ''; hideMain();
+    mount(box, st, 'story', {
+      wrong: kind => onWrong(st, kind),
+      done: () => setTimeout(step, st.type === 'adventure' ? 0 : 700)
+    });
+    box.scrollIntoView && box.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  };
+  step();
+}
+function stepsDone() {
+  const sc = SCENES[S.i]; $('#fb').innerHTML = '';
+  if (sc.payoff) {
+    S.payoffDone = true;
+    narrate(linesOf(sc), { onDone: failed => { ambFade(); if (!failed) markHeard(S.i); S.narrDone = true; $('#bReplay').hidden = false; showGlossary(sc); award(); } });
+  } else award();
+}
+function ireneBubble(text) { const f = $('#fb'); const b = el('div', 'bubble', avatar('irene') + '<div>' + esc(text) + '</div>'); f.prepend(b); return b; }
+function onWrong(st, kind) {
+  S.first = false; const sc = SCENES[S.i]; $('#fb').innerHTML = '';
+  const id = kind === 'partial' ? 'irene-wrong2' : ((S.wc++ % 2) ? 'irene-wrong2' : 'irene-wrong1');
+  ireneBubble(VOICES[id].text); playVoice(id, {});
+  const rels = st.rel || [];
+  const lineId = rels.length ? lineWith(sc, rels[0]) : null;
+  const rc = el('div', 'recall');
+  if (lineId && kind !== 'partial') {
+    rc.innerHTML = 'Η υπογραμμισμένη πρόταση είναι από την αφήγηση.';
+    const b = el('button', 'btn pur', '🔊 Άκου ξανά'); b.onclick = () => playVoice(lineId, {}); rc.appendChild(b);
+    $('#fb').appendChild(rc);
+    // υπογράμμιση και στους υπότιτλους
+    setSub({ who: VOICES[lineId].who, text: VOICES[lineId].text, label: VOICES[lineId].label }); $('#sub').innerHTML = markedHtml(VOICES[lineId].text, rels); $('#sub').classList.add('full');
+    $('#narr').scrollIntoView && $('#narr').scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  } else if (st.hint) { rc.innerHTML = '💡 ' + esc(st.hint); const l0 = sc.lines[0]; if (st.type === 'order') { const b = el('button', 'btn pur', '🔊 Άκου ξανά'); b.onclick = () => playVoice(l0, {}); rc.appendChild(b); } $('#fb').appendChild(rc); }
+  else if (lineId) { rc.innerHTML = '💡 Άκου ξανά την αφήγηση και διάλεξε όλα τα σωστά.'; $('#fb').appendChild(rc); }
+  if (st.type === 'match' && st.hint && lineId) { const h = el('div', 'recall', '💡 ' + esc(st.hint)); $('#fb').appendChild(h); }
+  if (!lineId || kind === 'partial') $('#fb').scrollIntoView && $('#fb').scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+}
+
+/* ====== ΣΥΝΙΣΤΩΣΕΣ ΕΡΩΤΗΣΕΩΝ (ιστορία + κουίζ) ====== */
+function mount(box, st, mode, cb) {
+  box.innerHTML = '<h3 class="q">' + esc(st.q) + '</h3><div class="body"></div>';
+  const body = box.querySelector('.body');
+  ({ choice: cChoice, multi: cMulti, order: cOrder, match: cMatch, build: cBuild, flip: cFlip, adventure: cAdv }[st.type])(body, st, mode, cb);
+}
+function cChoice(body, st, mode, cb) {
+  const w = el('div', 'opts' + (st.num ? ' num' : '')); body.appendChild(w);
+  const idx = st.noShuffle || st.num ? st.opts.map((_, i) => i) : shuffle(st.opts.map((_, i) => i));
+  const btns = {};
+  idx.forEach(i => {
+    const b = el('button', 'opt'); b.textContent = st.opts[i]; btns[i] = b; w.appendChild(b);
+    b.onclick = () => {
+      if (checkChoice(st, i)) { b.classList.add('ok'); Object.values(btns).forEach(x => x.disabled = true); cb.done(); }
+      else {
+        b.classList.add('bad'); b.disabled = true; cb.wrong();
+        if (mode === 'quiz') { btns[st.a].classList.add('ok'); Object.values(btns).forEach(x => x.disabled = true); cb.done(); }
+      }
+    };
+  });
+}
+function cMulti(body, st, mode, cb) {
+  const w = el('div', 'opts'); body.appendChild(w);
+  const sel = new Set(), btns = {};
+  shuffle(st.opts.map((_, i) => i)).forEach(i => {
+    const b = el('button', 'opt'); b.textContent = st.opts[i]; b.setAttribute('aria-pressed', 'false'); btns[i] = b; w.appendChild(b);
+    b.onclick = () => { if (sel.has(i)) sel.delete(i); else sel.add(i); b.classList.toggle('sel', sel.has(i)); b.setAttribute('aria-pressed', sel.has(i)); chk.disabled = !sel.size; };
+  });
+  const chk = el('button', 'btn', 'Έλεγξε ✔'); chk.style.marginTop = '12px'; chk.disabled = true; body.appendChild(chk);
+  chk.onclick = () => {
+    const r = checkMulti(st, sel);
+    if (r.ok) { Object.values(btns).forEach(b => { b.disabled = true; }); sel.forEach(i => { btns[i].classList.remove('sel'); btns[i].classList.add('ok'); }); chk.hidden = true; cb.done(); return; }
+    r.wrong.forEach(i => { sel.delete(i); btns[i].classList.remove('sel'); btns[i].classList.add('bad'); btns[i].disabled = true; });
+    chk.disabled = !sel.size;
+    cb.wrong(r.wrong.length ? 'full' : 'partial');
+  };
+}
+function cOrder(body, st, mode, cb) {
+  const n = st.items.length;
+  const slots = el('div', 'slots'), tray = el('div', 'tray'); body.append(slots, tray);
+  const sl = st.items.map((_, i) => { const s = el('div', 'slot', '<span class="n">' + (i + 1) + '</span><span class="t">…</span>'); slots.appendChild(s); return s; });
+  let order = shuffle(st.items.map((_, i) => i)); if (n > 1) for (let g = 0; g < 9 && checkOrder(st, order); g++) order = shuffle(order);
+  const placed = [], btns = {};
+  const place = i => { const s = sl[placed.length]; s.classList.add('fill'); s.querySelector('.t').textContent = st.items[i]; btns[i].classList.add('used'); placed.push(i); if (placed.length === n && checkOrder(st, placed)) cb.done(); };
+  order.forEach(i => {
+    const b = el('button', 'opt'); b.textContent = st.items[i]; btns[i] = b; tray.appendChild(b);
+    b.onclick = () => {
+      if (checkOrderPrefix(st, placed.concat(i))) place(i);
+      else { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 450); cb.wrong(); if (mode === 'quiz') place(placed.length); }
+    };
+  });
+}
+function cMatch(body, st, mode, cb) {
+  const boxes = el('div', 'boxes'), tray = el('div', 'chipset'); body.append(boxes, tray);
+  const bx = st.boxes.map((t, i) => { const b = el('button', 'box'); b.innerHTML = '<b>' + esc(t) + '</b>'; boxes.appendChild(b); return b; });
+  let selected = -1, placed = 0; const chips = {};
+  const put = (c, b) => { const g = el('div', 'got', esc(st.chips[c])); bx[b].appendChild(g); chips[c].classList.add('used'); chips[c].classList.remove('sel'); selected = -1; if (++placed === st.chips.length) cb.done(); };
+  st.chips.forEach((t, c) => { const b = el('button', 'opt'); b.textContent = t; chips[c] = b; tray.appendChild(b); b.onclick = () => { Object.values(chips).forEach(x => x.classList.remove('sel')); selected = c; b.classList.add('sel'); }; });
+  shuffle(st.chips.map((_, i) => i)).forEach(c => tray.appendChild(chips[c]));
+  bx.forEach((b, bi) => b.onclick = () => {
+    if (selected < 0) return; const c = selected;
+    if (checkMatch(st, c, bi)) put(c, bi);
+    else { chips[c].classList.add('shake'); chips[c].classList.remove('sel'); setTimeout(() => chips[c].classList.remove('shake'), 450); selected = -1; cb.wrong(); if (mode === 'quiz') put(c, st.a[c]); }
+  });
+}
+const BSVG = {
+  basilica: '<svg viewBox="0 0 100 70"><rect x="8" y="20" width="72" height="30" fill="#f1d9a8" stroke="#8d6b3f" stroke-width="3"/><path d="M80 24a11 11 0 0 1 0 22z" fill="#f1d9a8" stroke="#8d6b3f" stroke-width="3"/><g fill="#8d6b3f"><circle cx="20" cy="30" r="2"/><circle cx="36" cy="30" r="2"/><circle cx="52" cy="30" r="2"/><circle cx="68" cy="30" r="2"/><circle cx="20" cy="40" r="2"/><circle cx="36" cy="40" r="2"/><circle cx="52" cy="40" r="2"/><circle cx="68" cy="40" r="2"/></g></svg>',
+  central: '<svg viewBox="0 0 100 70"><rect x="30" y="10" width="40" height="50" fill="#f1d9a8" stroke="#8d6b3f" stroke-width="3"/><circle cx="50" cy="35" r="22" fill="#f7e9c4" stroke="#8d6b3f" stroke-width="3"/><circle cx="50" cy="35" r="11" fill="#d4a72c" stroke="#8d6b3f" stroke-width="2"/></svg>',
+  temple: '<svg viewBox="0 0 100 70"><path d="M10 26L50 8L90 26Z" fill="#f1d9a8" stroke="#8d6b3f" stroke-width="3"/><rect x="14" y="26" width="72" height="6" fill="#f1d9a8" stroke="#8d6b3f" stroke-width="2"/><g stroke="#8d6b3f" stroke-width="5"><path d="M22 33v24M38 33v24M54 33v24M70 33v24"/></g><rect x="10" y="57" width="80" height="6" fill="#f1d9a8" stroke="#8d6b3f" stroke-width="2"/></svg>',
+  merged: '<svg viewBox="0 0 100 70"><rect x="6" y="22" width="76" height="26" fill="#f1d9a8" stroke="#8d6b3f" stroke-width="3"/><path d="M82 26a9 9 0 0 1 0 18z" fill="#f1d9a8" stroke="#8d6b3f" stroke-width="3"/><circle cx="44" cy="35" r="24" fill="#f7e9c4" stroke="#8d6b3f" stroke-width="3"/><circle cx="44" cy="35" r="13" fill="#d4a72c" stroke="#8d6b3f" stroke-width="2"/><path d="M44 8v-5M41 5h6" stroke="#8d6b3f" stroke-width="2"/></svg>'
+};
+function cBuild(body, st, mode, cb) {
+  const plan = el('div', 'plan', 'Το τραπέζι των αρχιτεκτόνων: διάλεξε σχέδια'); const list = el('div', 'opts'); body.append(plan, list);
+  let got = 0; const need = st.parts.filter(p => p.ok).length;
+  st.parts.forEach((p, i) => {
+    const b = el('button', 'opt part', BSVG[p.id] + '<span><b>' + esc(p.t) + '</b>' + esc(p.d) + '</span>'); list.appendChild(b);
+    b.onclick = () => {
+      if (checkBuild(st, i)) {
+        if (!got) plan.innerHTML = ''; plan.insertAdjacentHTML('beforeend', BSVG[p.id]); b.classList.add('ok'); b.disabled = true;
+        if (++got === need) { list.querySelectorAll('button').forEach(x => x.disabled = true); setTimeout(() => { plan.classList.add('merged'); plan.innerHTML = BSVG.merged; setTimeout(cb.done, 900); }, 500); }
+      } else { b.classList.add('bad'); b.disabled = true; cb.wrong('partial'); }
+    };
+  });
+}
+function cFlip(body, st, mode, cb) {
+  const w = el('div', 'cards'); body.appendChild(w); let n = 0;
+  st.cards.forEach((t, i) => { const c = el('button', 'card', 'Πάτα εδώ · ' + (i + 1)); w.appendChild(c); c.onclick = () => { if (c.classList.contains('open')) return; c.classList.add('open'); c.textContent = t; if (++n === st.cards.length) setTimeout(cb.done, 1200); }; });
+}
+function cAdv(body, st, mode, cb) {
+  const w = el('div', 'opts'); body.appendChild(w);
+  st.opts.forEach(o => {
+    const b = el('button', 'opt'); b.textContent = o.t; w.appendChild(b);
+    b.onclick = () => {
+      w.querySelectorAll('button').forEach(x => { x.disabled = true; if (x !== b) x.classList.add('bad'); }); b.classList.add('sel');
+      ireneBubble(o.say); const nb = el('button', 'btn', 'Συνέχεια ▶'); nb.style.marginTop = '12px'; body.appendChild(nb); nb.onclick = () => { $('#fb').innerHTML = ''; cb.done(); };
+    };
+  });
+}
+
+/* ====== ΒΡΑΒΕΙΟ ====== */
+function timelineSVG() {
+  return '<svg class="tl" viewBox="0 0 300 80" role="img" aria-label="Χρονολογική γραμμή 527, 532, 537"><line x1="20" y1="34" x2="280" y2="34" stroke="#4a1f6e" stroke-width="4" stroke-linecap="round"/>' +
+    [[30, '527 μ.Χ.', ''], [150, '532 μ.Χ.', 'στάση του νίκα'], [270, '537 μ.Χ.', 'εγκαίνια Αγίας Σοφίας']].map(p => '<circle cx="' + p[0] + '" cy="34" r="8" fill="#d4a72c" stroke="#4a1f6e" stroke-width="3"/><text x="' + p[0] + '" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#2b1d3a">' + p[1] + '</text><text x="' + p[0] + '" y="62" text-anchor="middle" font-size="11" fill="#6a5a74">' + p[2] + '</text>').join('') +
+    '<path d="M154 46q58 16 112 0" stroke="#b5523b" stroke-width="2.5" fill="none"/><text x="210" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="#b5523b">+ 5 χρόνια</text></svg>';
+}
+function award() {
+  const sc = SCENES[S.i], box = $('#awardBox'); $('#fb').innerHTML = ''; $('#inter').hidden = true;
+  const last = S.i >= 10;
+  const label = last ? 'Στο ψηφιδωτό ▶' : S.i === 0 ? 'Πάμε! ▶' : 'Επόμενο ▶';
+  const finish = () => { P.scene = S.i + 1; store.set('scene', P.scene); if (last) { P.done = true; store.set('done', true); } showMain(label, () => { if (last) openMosaic(true); else startScene(S.i + 1); }); };
+  if (!sc.kp) { finish(); return; }
+  const old = P.tiles[sc.kp - 1], val = S.first ? 2 : 1;
+  if (val > old) { P.tiles[sc.kp - 1] = val; store.set('tiles', P.tiles); }
+  const cur = P.tiles[sc.kp - 1];
+  box.innerHTML = '';
+  const tl = sc.after === 'timeline' ? '<div class="panel">' + timelineSVG() + '</div>' : '';
+  const aw = el('div', 'award'); aw.innerHTML = '<div class="bigtile ' + (cur === 2 ? 'g' : '') + '" id="awTile"></div><div><b>Ψηφίδα ' + sc.kp + '/10</b><br><span style="color:var(--gold2);font-weight:700">' + (S.first ? 'Χρυσή ψηφίδα! (σωστά με την πρώτη)' : 'Ασημένια ψηφίδα — την κέρδισες!') + '</span></div>';
+  if (sc.sober) aw.querySelector('div > span').textContent = 'Η ψηφίδα μπήκε στη θέση της.';
+  const keep = el('div', 'keep', '<b>📒 Κράτα το</b>' + esc(KEY_POINTS[sc.kp - 1]));
+  if (tl) box.insertAdjacentHTML('beforeend', tl);
+  box.append(aw, keep);
+  // η Ειρήνη
+  if (sc.id === 6) { ireneBubble('Ας το θυμόμαστε: κανείς δε νίκησε στη στάση του νίκα.'); sfx('sfx-tile', 0.25); }
+  else { const id = sc.sober ? 'irene-right2' : ((rightCount++ % 2) ? 'irene-right2' : 'irene-right1'); ireneBubble(VOICES[id].text); sfx('sfx-tile', sc.sober ? 0.35 : 0.6); setTimeout(() => playVoice(id, {}), 500); }
+  bar('#sBar', sc.kp - 1);
+  flyTile(sc.kp, cur, !!sc.sober);
+  finish();
+  setTimeout(() => $('#sScroll').scrollTo && $('#sScroll').scrollTo({ top: $('#sScroll').scrollHeight, behavior: reduced ? 'auto' : 'smooth' }), 300);
+}
+function flyTile(kp, val, sober) {
+  const to = $('#sBar').children[kp - 1], from = $('#awTile');
+  const done = () => { to.className = 's' + val + (sober ? '' : ' pop'); };
+  if (reduced || !from || !from.getBoundingClientRect || !to.animate) { done(); return; }
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  const f = el('div', 'flytile'); f.style.left = a.left + 'px'; f.style.top = a.top + 'px';
+  f.style.background = val === 2 ? 'linear-gradient(135deg,#fff3b0,#d4a72c)' : 'linear-gradient(135deg,#f4f4f8,#a9a9bd)'; f.style.border = '3px solid #fff';
+  document.body.appendChild(f);
+  const an = f.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + (b.left - a.left + (b.width - 56) / 2) + 'px,' + (b.top - a.top + (b.height - 56) / 2) + 'px) scale(' + (b.width / 56) + ')' }], { duration: sober ? 1100 : 850, easing: 'ease-in-out', delay: 300 });
+  an.onfinish = () => { f.remove(); done(); }; an.oncancel = () => { f.remove(); done(); };
+  setTimeout(() => { if (f.parentNode) { f.remove(); done(); } }, 2500);
+}
+
+/* ====== ΨΗΦΙΔΩΤΟ & ΤΕΛΙΚΕΣ ΚΑΡΤΕΣ ====== */
+function openMosaic(fromStory) {
+  show('mosaic'); $('#mosBig').innerHTML = mosaicSVG(P.tiles);
+  const bub = $('#mBub'), cl = $('#mClosing');
+  bub.hidden = true; cl.hidden = true;
+  if (fromStory) {
+    S = S || { i: 10 }; S.narrActive = null;
+    bub.hidden = false; bub.innerHTML = avatar('irene') + '<div>' + esc(VOICES['irene-done'].text) + '</div>'; playVoice('irene-done', {});
+    cl.hidden = false;
+    cl.innerHTML = '<div class="quote">📜 Το βιβλίο σου λέει: «Η Αγία Σοφία, μετά την άλωση της Πόλης από τους Τούρκους, έγινε τζαμί και σήμερα λειτουργεί ως μουσείο.»</div><hr style="border:1px dashed var(--gold);margin:10px 0"><div class="quote">«Το θαυμαστό στην Αγία Σοφία είναι ο τρούλος. Δε φαίνεται να στηρίζεται πουθενά, αλλά μοιάζει ως να κρέμεται από τον ουρανό με χρυσή αλυσίδα.»<small>— Προκόπιος, Περί κτισμάτων (πηγή 3 του βιβλίου σου)</small></div>';
+  }
+  $('#mQuiz').style.opacity = P.done ? 1 : .6;
+}
+
+/* ====== ΚΟΥΙΖ ====== */
+let Qz = null;
+function startQuiz() {
+  if (!P.done) { alert('Τελείωσε πρώτα την ιστορία και μάζεψε τις ψηφίδες!'); return; }
+  Qz = { items: pickQuiz(Math.random), i: 0, score: 0, miss: [], first: true };
+  show('quiz'); const bub = $('#qBub'); bub.hidden = false; bub.innerHTML = avatar('irene') + '<div>' + esc(VOICES['irene-quiz'].text) + '</div>'; playVoice('irene-quiz', {});
+  nextQ();
+}
+function dots() { $('#qDots').innerHTML = Qz.items.map((_, i) => '<i class="' + (Qz.res && Qz.res[i] === 1 ? 'c' : Qz.res && Qz.res[i] === 0 ? 'm' : '') + (i === Qz.i ? ' on' : '') + '"></i>').join(''); }
+function nextQ() {
+  Qz.res = Qz.res || [];
+  if (Qz.i >= Qz.items.length) { quizEnd(); return; }
+  const st = Qz.items[Qz.i]; dots(); $('#qFb').innerHTML = ''; $('#qNext').hidden = true; $('#qTtl').textContent = 'Ερώτηση ' + (Qz.i + 1) + '/' + Qz.items.length;
+  Qz.miss1 = false; const box = $('#qBox'); box.hidden = false;
+  mount(box, st, 'quiz', {
+    wrong: () => { Qz.miss1 = true; },
+    done: () => {
+      const ok = !Qz.miss1; Qz.res[Qz.i] = ok ? 1 : 0; if (ok) { Qz.score++; sfx('sfx-tile', 0.4); } else Qz.miss.push(st); dots();
+      $('#qFb').innerHTML = '<div class="bubble">' + avatar('irene') + '<div>' + (ok ? '✔ Σωστά! ' : 'Όχι ακριβώς. ') + esc(st.why) + (ok ? '' : ' <small style="color:var(--dim)">(Ψηφίδα ' + st.kp + ')</small>') + '</div></div>';
+      const n = $('#qNext'); n.hidden = false; n.textContent = Qz.i + 1 >= Qz.items.length ? 'Δες το αποτέλεσμα ▶' : 'Επόμενη ▶'; n.onclick = () => { Qz.i++; nextQ(); };
+      $('#qScroll').scrollTo && $('#qScroll').scrollTo({ top: 9999, behavior: 'smooth' });
+    }
+  });
+}
+function quizEnd() {
+  const n = starsFor(Qz.score); if (n > P.stars) { P.stars = n; store.set('stars', n); }
+  $('#qTtl').textContent = 'Αποτέλεσμα'; $('#qBub').hidden = true; $('#qDots').innerHTML = ''; $('#qNext').hidden = true; $('#qFb').innerHTML = '';
+  const box = $('#qBox');
+  const stars = '★'.repeat(n) + '☆'.repeat(3 - n);
+  const msg = n === 3 ? 'Τέλεια! Θυμάσαι όλη την ιστορία!' : n ? 'Πολύ καλά! Ρίξε μια ματιά στο Τετράδιο για να τα θυμάσαι όλα.' : 'Δεν πειράζει! Διάβασε το Τετράδιο της Ειρήνης και ξαναδοκίμασε.';
+  box.innerHTML = '<div class="stars" style="color:var(--gold)">' + stars + '</div><p style="text-align:center;font-weight:800;margin:6px 0">' + Qz.score + ' από ' + Qz.items.length + '</p><p style="text-align:center;margin-bottom:10px">' + msg + '</p>' +
+    (Qz.miss.length ? '<b>Να τα ξαναδούμε:</b><ul class="result" style="margin-top:8px">' + Qz.miss.map(m => '<li>📒 <b>Ψηφίδα ' + m.kp + ':</b> ' + esc(m.why) + '</li>').join('') + '</ul>' : '') +
+    '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><button class="btn" id="qAgain">🔁 Ξανά</button><button class="btn pur" id="qJ">📒 Τετράδιο</button><button class="btn ghost" id="qH" style="color:var(--ink);border-color:var(--pur3)">🏠 Αρχική</button></div>';
+  $('#qAgain').onclick = startQuiz; $('#qJ').onclick = openJournal; $('#qH').onclick = goHome;
+  if (n === 3) sfx('sfx-choir', 0.3);
+}
+
+/* ====== ΤΕΤΡΑΔΙΟ ====== */
+function openJournal() {
+  show('journal'); const b = $('#jBody'); let h = '<div class="panel"><h2 style="color:var(--pur2);margin:0 0 8px">📒 Οι δέκα ψηφίδες</h2><div class="jl">';
+  KEY_POINTS.forEach((k, i) => { const t = P.tiles[i]; h += t ? '<div class="jk"><span class="n ' + (t === 2 ? 'g' : '') + '">' + (i + 1) + '</span><span>' + esc(k) + '</span></div>' : '<div class="jk lock"><span class="n">🔒</span><span>Ψηφίδα ' + (i + 1) + ' — θα ξεκλειδωθεί στην ιστορία.</span></div>'; });
+  h += '</div></div>';
+  const g = GLOSSARY.filter(x => P.tiles[x.kp - 1]), pe = PEOPLE.filter(x => P.tiles[x.kp - 1]);
+  h += '<div class="panel"><h2 style="color:var(--pur2);margin:0 0 8px">📖 Λεξιλόγιο</h2><div class="jl">' + (g.length ? g.map(x => '<div><b>' + esc(x.w) + ':</b> ' + esc(x.d) + '</div>').join('') : '<i style="color:var(--dim)">Οι λέξεις θα εμφανιστούν όσο προχωράς.</i>') + '</div></div>';
+  h += '<div class="panel"><h2 style="color:var(--pur2);margin:0 0 8px">👤 Πρόσωπα</h2><div class="jl">' + (pe.length ? pe.map(x => '<div><b>' + esc(x.n) + ':</b> ' + esc(x.d) + '</div>').join('') : '<i style="color:var(--dim)">Τα πρόσωπα θα εμφανιστούν όσο προχωράς.</i>') + '</div></div>';
+  b.innerHTML = h;
+}
+
+/* ====== ΣΧΕΤΙΚΑ ====== */
+function openAbout() {
+  show('about');
+  $('#aBody').innerHTML = '<p><b>Ο Λέων και η Ειρήνη είναι φανταστικά πρόσωπα· όσα διηγούνται είναι από το βιβλίο σου.</b></p>' +
+    '<p>Το παιχνίδι ακολουθεί το βιβλίο Ιστορίας της Ε΄ Δημοτικού «Στα βυζαντινά χρόνια», Ενότητα Γ΄, κεφ. 14 «Οι Δήμοι αναστατώνουν την πρωτεύουσα με τη “στάση του νίκα”» (σ. 45–46) και κεφ. 15 «Η Αγία Σοφία, ένα αριστούργημα της αρχιτεκτονικής» (σ. 47–48).</p>' +
+    '<p>Οι φωνές, οι ήχοι και οι εικόνες φτιάχτηκαν με ElevenLabs. Οι εικόνες είναι φανταστικές ζωγραφιές για να στολίζουν την ιστορία· δεν είναι ιστορικές πηγές.</p>' +
+    '<p>Η πρόοδός σου μένει μόνο σε αυτή τη συσκευή. Δεν υπάρχουν λογαριασμοί ούτε διαφημίσεις.</p>' +
+    '<button class="btn ghost" id="aReset" style="color:var(--ink);border-color:var(--pur3)">🗑 Σβήσε την πρόοδο</button>';
+  let armed = false; $('#aReset').onclick = function () {
+    if (!armed) { armed = true; this.textContent = 'Σίγουρα; Πάτα ξανά'; setTimeout(() => { armed = false; this.textContent = '🗑 Σβήσε την πρόοδο'; }, 4000); return; }
+    ['scene', 'tiles', 'stars', 'heard', 'done'].forEach(k => { try { localStorage.removeItem('sophia.' + k); } catch (e) {} });
+    P.scene = 0; P.tiles = new Array(10).fill(0); P.stars = 0; P.heard = []; P.done = false; goHome();
+  };
+}
+
+/* ====== ΣΥΝΔΕΣΕΙΣ ====== */
+$('#hStart').onclick = () => { if (P.scene >= 11) P.scene = 0; startScene(P.scene); };
+$('#hRestart').onclick = () => { P.scene = 0; startScene(0); };
+$('#hQuiz').onclick = startQuiz;
+$('#hJournal').onclick = openJournal;
+$('#hMos').onclick = () => openMosaic(false);
+$('#hAbout').onclick = openAbout;
+['#hMute', '#sMute', '#mMute', '#qMute', '#jMute'].forEach(s => $(s).onclick = () => setMuted(!P.muted));
+['#sHome', '#mHome', '#qHome', '#jHome'].forEach(s => $(s).onclick = goHome);
+$('#aHome').onclick = goHome;
+$('#bReplay').onclick = () => replayNarr();
+$('#bSkip').onclick = () => { if (S && S.skipFn) S.skipFn(); };
+$('#mQuiz').onclick = startQuiz; $('#mJournal').onclick = openJournal;
+setMuted(P.muted); renderHome();
+if (location.protocol.indexOf('http') === 0 && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+window.__sophia = { P, startScene, get S() { return S; } };
+})();
+</script>
+</body>
+</html>
