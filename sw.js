@@ -1,6 +1,6 @@
 /* Service worker: πλήρως offline παιχνίδι (όλα τα assets είναι τοπικά).
    Ανέβασε το CACHE version σε κάθε deploy με αλλαγές. */
-const CACHE = 'hagia-sophia-story-v1';
+const CACHE = 'hagia-sophia-story-v2';
 const ASSETS = [
   './',
   './index.html',
